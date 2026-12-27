@@ -4,10 +4,10 @@ import PageLayout from '../layouts/PageLayout.astro';
 
 export async function getStaticPaths() {
 	const pages = await getPublishedPages();
-	return pages
-		.filter(({ id }) => id !== 'index' && !id.includes('/'))
-		.map((page) => ({ params: { page: page.url.slice(1) }, props: { page } }));
+	return pages.map((page) => ({ params: { page: page.url.slice(1) }, props: { page } }));
 }
+
+const { page } = Astro.props;
 ---
 
-<PageLayout page={Astro.props.page} />
+<PageLayout title={page.data.title} description={page.data.description} entry={page} />

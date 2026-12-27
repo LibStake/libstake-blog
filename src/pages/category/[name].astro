@@ -1,7 +1,6 @@
 ---
 import { getSections } from '../../blog';
 import PostList from '../../components/PostList.astro';
-import Layout from '../../layouts/Layout.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 
 export async function getStaticPaths() {
@@ -12,18 +11,9 @@ export async function getStaticPaths() {
 	}));
 }
 
-const { name, url, description, index, posts } = Astro.props.section;
+const { title, description, url, index, posts } = Astro.props.section;
 ---
 
-{
-	index ? (
-		<PageLayout page={index}>
-			<PostList posts={posts} baseUrl={url} />
-		</PageLayout>
-	) : (
-		<Layout title={`${name} | LibStake`} description={description}>
-			<h1>{name}</h1>
-			<PostList posts={posts} baseUrl={url} />
-		</Layout>
-	)
-}
+<PageLayout title={title} description={description} entry={index}>
+	<PostList posts={posts} baseUrl={url} />
+</PageLayout>

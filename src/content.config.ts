@@ -9,15 +9,16 @@ const load = (...pattern: string[]) =>
 		generateId: ({ entry }) => entry.replace(/\.md$/, '').normalize(),
 	});
 
-const slug = z.string().nullish();
+const draft = z.object({ publish: z.literal(false) });
 
-const draft = z.object({ publish: z.literal(false), slug });
-
-const draftPage = draft.extend({ description: z.string().nullish() });
-
-const publishedPage = z.object({
+const publishedIndex = z.object({
 	publish: z.literal(true),
-	slug,
+	slug: z.string().nullish(),
+	title: z.string().nullish(),
+	description: z.string().nullish(),
+});
+
+const publishedPage = publishedIndex.extend({
 	title: z.string().min(1),
 	description: z.string().min(1),
 });
@@ -37,7 +38,11 @@ export const collections = {
 		schema: z.discriminatedUnion('publish', [publishedPost, draft]),
 	}),
 	pages: defineCollection({
-		loader: load('*.md', '**/index.md'),
-		schema: z.discriminatedUnion('publish', [publishedPage, draftPage]),
+		loader: load('*.md', '!index.md'),
+		schema: z.discriminatedUnion('publish', [publishedPage, draft]),
+	}),
+	indexes: defineCollection({
+		loader: load('**/index.md'),
+		schema: z.discriminatedUnion('publish', [publishedIndex, draft]),
 	}),
 };

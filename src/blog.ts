@@ -2,7 +2,7 @@ import { type CollectionEntry, getCollection, render } from 'astro:content';
 import { slug } from 'github-slugger';
 import { resolveLinks } from './blog-links';
 
-type Entry = CollectionEntry<'posts'> | CollectionEntry<'pages'>;
+type Entry = CollectionEntry<'posts' | 'pages' | 'indexes'>;
 type Published<E extends Entry> = E & { data: Extract<E['data'], { publish: true }> };
 
 interface Link {
@@ -12,18 +12,22 @@ interface Link {
 
 export type Post = Published<CollectionEntry<'posts'>> & { url: string; sections: Link[] };
 export type Page = Published<CollectionEntry<'pages'>> & { url: string };
+export type Index = Published<CollectionEntry<'indexes'>> & { url: string };
 
 export interface Section extends Link {
 	id: string;
+	title: string;
 	description: string;
 	posts: Post[];
-	index?: Page;
+	index?: Index;
 }
 
 const reservedPageUrls = ['/post', '/category', '/series', '/tag', '/404'];
 const sectionDepth = { category: 1, series: 2 };
 
 const isPublished = <E extends Entry>(entry: E): entry is Published<E> => entry.data.publish;
+
+const hasBody = (index: Index) => Boolean(index.body?.trim());
 
 const foldersOf = (id: string) => id.split('/').slice(0, -1);
 
@@ -41,7 +45,7 @@ function urlOf(id: string, customSlug?: string | null) {
 	const name = isIndex ? folders.at(-1)! : id.split('/').at(-1)!;
 	const value = customSlug || slug(name);
 	if (!/^[a-z0-9_-]+$/.test(value)) {
-		throw new Error(`${id}.md: slug에 영문 소문자, 숫자, 하이픈으로 주소를 지정해야 합니다. (지금 값: ${value})`);
+		throw new Error(`${id}.md: 공개된 문서의 slug에 영문 소문자, 숫자, 하이픈으로 주소를 적어야 합니다. (지금 값: ${value})`);
 	}
 
 	if (isIndex) return folders.length === sectionDepth.series ? `/series/${value}` : `/category/${value}`;
@@ -56,17 +60,20 @@ function assertUniqueUrls(items: { url: string; source: string }[]) {
 	}
 }
 
-export async function getPublishedPosts(): Promise<Post[]> {
-	const pages = await getCollection('pages');
-	const slugs = new Map(pages.map(({ id, data }) => [id, data.slug]));
+async function getPublishedIndexes(): Promise<Map<string, Index>> {
+	const entries = await getCollection('indexes', isPublished<CollectionEntry<'indexes'>>);
+	return new Map(entries.map((entry) => [entry.id, { ...entry, url: urlOf(entry.id, entry.data.slug) }]));
+}
 
+export async function getPublishedPosts(): Promise<Post[]> {
+	const indexes = await getPublishedIndexes();
 	const entries = await getCollection('posts', isPublished<CollectionEntry<'posts'>>);
 	const posts = entries.map((entry) => ({
 		...entry,
 		url: urlOf(entry.id, entry.data.slug),
 		sections: foldersOf(entry.id).map((name, i, folders) => {
 			const indexId = indexIdOf(folders.slice(0, i + 1));
-			return { name, url: urlOf(indexId, slugs.get(indexId)) };
+			return { name, url: indexes.get(indexId)?.url ?? urlOf(indexId) };
 		}),
 	}));
 
@@ -84,43 +91,45 @@ export async function getPublishedPages(): Promise<Page[]> {
 	return pages;
 }
 
-export async function getBlogDescription() {
-	const pages = await getCollection('pages');
-	return pages.find(({ id }) => id === 'index')?.data.description || 'LibStake 블로그';
+export async function getBlogIndex() {
+	const index = (await getPublishedIndexes()).get('index');
+	return {
+		title: index?.data.title || 'LibStake',
+		description: index?.data.description || 'LibStake 블로그',
+		index: index && hasBody(index) ? index : undefined,
+	};
 }
 
-export async function getSections(kind: keyof typeof sectionDepth) {
+export async function getSections(kind: keyof typeof sectionDepth): Promise<Section[]> {
 	const depth = sectionDepth[kind];
 	const label = kind === 'category' ? '카테고리' : '시리즈';
-	const pages = await getCollection('pages');
-	const descriptions = new Map(pages.map(({ id, data }) => [id, data.description]));
-	const sections = new Map<string, Section>();
+	const indexes = await getPublishedIndexes();
+	const postsById = new Map<string, Post[]>();
 
-	for (const page of await getPublishedPages()) {
-		const folders = foldersOf(page.id);
-		if (folders.length === depth) {
-			sections.set(page.id, {
-				id: page.id,
-				name: folders.at(-1)!,
-				url: page.url,
-				description: page.data.description,
-				posts: [],
-				index: page,
-			});
-		}
+	for (const index of indexes.values()) {
+		if (foldersOf(index.id).length === depth && hasBody(index)) postsById.set(index.id, []);
 	}
 	for (const post of await getPublishedPosts()) {
-		const link = post.sections[depth - 1];
-		if (!link) continue;
+		if (post.sections.length < depth) continue;
 		const id = indexIdOf(foldersOf(post.id).slice(0, depth));
-		const description = descriptions.get(id) || `${link.name} ${label}의 글 모음`;
-		const section = sections.get(id) ?? { ...link, id, description, posts: [] };
-		section.posts.push(post);
-		sections.set(id, section);
+		postsById.set(id, [...(postsById.get(id) ?? []), post]);
 	}
 
-	assertUniqueUrls([...sections.values()].map(({ id, url }) => ({ url, source: id })));
-	return [...sections.values()];
+	const sections = [...postsById].map(([id, posts]) => {
+		const index = indexes.get(id);
+		const name = foldersOf(id).at(-1)!;
+		return {
+			id,
+			name,
+			url: index?.url ?? urlOf(id),
+			title: index?.data.title || name,
+			description: index?.data.description || `${name} ${label}의 글 모음`,
+			posts,
+			index,
+		};
+	});
+	assertUniqueUrls(sections.map(({ id, url }) => ({ url, source: id })));
+	return sections;
 }
 
 export const formatDate = (date: Date) => date.toISOString().slice(0, 10);
@@ -138,8 +147,9 @@ export async function getTags() {
 	return items;
 }
 
-export async function renderEntry(entry: Post | Page) {
+export async function renderEntry(entry: Post | Page | Index) {
 	const targets = [
+		{ id: 'index', url: '/' },
 		...(await getPublishedPosts()),
 		...(await getPublishedPages()),
 		...(await getSections('category')),

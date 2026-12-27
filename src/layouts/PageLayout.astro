@@ -1,21 +1,22 @@
 ---
 import 'satteri-callouts/theme/obsidian';
-import { type Page, renderEntry } from '../blog';
+import { type Index, type Page, renderEntry } from '../blog';
 import Layout from './Layout.astro';
 
 interface Props {
-	page: Page;
+	title: string;
+	description: string;
+	entry?: Page | Index;
 }
 
-const { page } = Astro.props;
-const { title, description } = page.data;
-const Content = await renderEntry(page);
+const { title, description, entry } = Astro.props;
+const Content = entry && (await renderEntry(entry));
 ---
 
 <Layout title={`${title} | LibStake`} description={description}>
 	<article>
 		<h1>{title}</h1>
-		<Content />
+		{Content && <Content />}
 	</article>
 	<slot />
 </Layout>
