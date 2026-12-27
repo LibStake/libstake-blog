@@ -8,7 +8,7 @@ import { blogLinks } from './src/blog-links.ts';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://example.com',
+	site: 'https://blog.libstake.com',
 	integrations: [
 		mermaid({ enableLog: false }),
 		sitemap({ filter: (page) => !/\/(category|series)\/[^/]+\/post\//.test(page) }),
