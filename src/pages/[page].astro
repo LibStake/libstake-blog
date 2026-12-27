@@ -1,0 +1,13 @@
+---
+import { getPublishedPages } from '../blog';
+import PageLayout from '../layouts/PageLayout.astro';
+
+export async function getStaticPaths() {
+	const pages = await getPublishedPages();
+	return pages
+		.filter(({ id }) => id !== 'index' && !id.includes('/'))
+		.map((page) => ({ params: { page: page.url.slice(1) }, props: { page } }));
+}
+---
+
+<PageLayout page={Astro.props.page} />

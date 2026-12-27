@@ -1,0 +1,27 @@
+---
+import type { Post, Section } from '../blog';
+
+interface Props {
+	section: Section;
+	current: Post;
+}
+
+const { section, current } = Astro.props;
+const position = section.posts.findIndex(({ id }) => id === current.id);
+const newer = section.posts[position - 1];
+const older = section.posts[position + 1];
+---
+
+{
+	(older || newer) && (
+		<aside>
+			<h2>
+				<a href={section.url}>{section.name}</a>에서 이어 읽기
+			</h2>
+			<ul>
+				{older && <li>이전 글: <a href={`${section.url}${older.url}`}>{older.data.title}</a></li>}
+				{newer && <li>다음 글: <a href={`${section.url}${newer.url}`}>{newer.data.title}</a></li>}
+			</ul>
+		</aside>
+	)
+}

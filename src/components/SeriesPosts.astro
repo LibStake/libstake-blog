@@ -1,0 +1,24 @@
+---
+import type { Post, Section } from '../blog';
+
+interface Props {
+	series: Section;
+	current: Post;
+	baseUrl?: string;
+}
+
+const { series, current, baseUrl = '' } = Astro.props;
+---
+
+<aside>
+	<h2>
+		시리즈: <a href={series.url}>{series.name}</a>
+	</h2>
+	<ol>
+		{
+			series.posts.toReversed().map(({ id, url, data }) => (
+				<li>{id === current.id ? <strong>{data.title}</strong> : <a href={`${baseUrl}${url}`}>{data.title}</a>}</li>
+			))
+		}
+	</ol>
+</aside>

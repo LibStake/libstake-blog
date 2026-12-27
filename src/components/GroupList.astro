@@ -1,0 +1,17 @@
+---
+interface Props {
+	groups: { name: string; url: string; posts: unknown[] }[];
+}
+
+const { groups } = Astro.props;
+---
+
+<ul>
+	{
+		groups.map(({ name, url, posts }) => (
+			<li>
+				<a href={url}>{name}</a> ({posts.length})
+			</li>
+		))
+	}
+</ul>

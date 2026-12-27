@@ -1,0 +1,12 @@
+---
+import { getTags } from '../../blog';
+import GroupList from '../../components/GroupList.astro';
+import Layout from '../../layouts/Layout.astro';
+
+const tags = await getTags();
+---
+
+<Layout title="태그 | LibStake" description="LibStake 블로그의 태그 목록">
+	<h1>태그</h1>
+	<GroupList groups={tags} />
+</Layout>

@@ -1,0 +1,29 @@
+---
+import { getSections } from '../../blog';
+import PostList from '../../components/PostList.astro';
+import Layout from '../../layouts/Layout.astro';
+import PageLayout from '../../layouts/PageLayout.astro';
+
+export async function getStaticPaths() {
+	const sections = await getSections('series');
+	return sections.map((section) => ({
+		params: { name: section.url.split('/').at(-1) },
+		props: { section },
+	}));
+}
+
+const { name, url, description, index, posts } = Astro.props.section;
+---
+
+{
+	index ? (
+		<PageLayout page={index}>
+			<PostList posts={posts.toReversed()} baseUrl={url} />
+		</PageLayout>
+	) : (
+		<Layout title={`${name} | LibStake`} description={description}>
+			<h1>{name}</h1>
+			<PostList posts={posts.toReversed()} baseUrl={url} />
+		</Layout>
+	)
+}

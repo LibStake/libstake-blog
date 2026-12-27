@@ -1,0 +1,99 @@
+---
+interface Props {
+	title: string;
+	description?: string;
+	canonicalUrl?: URL;
+	type?: 'website' | 'article';
+}
+
+const {
+	title,
+	description,
+	canonicalUrl = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site),
+	type = 'website',
+} = Astro.props;
+---
+
+<html lang="ko">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title="LibStake" href="/rss.xml" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		{description && <meta name="description" content={description} />}
+		<link rel="canonical" href={canonicalUrl} />
+		<meta property="og:site_name" content="LibStake" />
+		<meta property="og:type" content={type} />
+		<meta property="og:title" content={title} />
+		{description && <meta property="og:description" content={description} />}
+		<meta property="og:url" content={canonicalUrl} />
+		<slot name="head" />
+	</head>
+	<body>
+		<nav>
+			<a href="/">LibStake</a>
+			<a href="/category">카테고리</a>
+			<a href="/series">시리즈</a>
+			<a href="/tag">태그</a>
+			<a href="/bio">소개</a>
+		</nav>
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+	}
+
+	body {
+		max-width: 46rem;
+		margin: 0 auto;
+		padding: 1.5rem 1rem 4rem;
+		font-family: system-ui, sans-serif;
+		line-height: 1.7;
+	}
+
+	nav {
+		display: flex;
+		gap: 1rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid #ddd;
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	table {
+		border-collapse: collapse;
+	}
+
+	th,
+	td {
+		padding: 0.4rem 0.8rem;
+		border: 1px solid #ddd;
+	}
+
+	blockquote {
+		margin: 1rem 0;
+		padding-left: 1rem;
+		border-left: 3px solid #ddd;
+	}
+
+	.astro-code {
+		padding: 1rem;
+		border-radius: 0.4rem;
+	}
+
+	.task-list-item {
+		list-style: none;
+	}
+</style>

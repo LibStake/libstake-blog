@@ -1,0 +1,23 @@
+---
+import { getSections } from '../../../../blog';
+import AdjacentPosts from '../../../../components/AdjacentPosts.astro';
+import SeriesPosts from '../../../../components/SeriesPosts.astro';
+import PostLayout from '../../../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+	const sections = await getSections('series');
+	return sections.flatMap((section) =>
+		section.posts.map((post) => ({
+			params: { name: section.url.split('/').at(-1), post: post.url.split('/').at(-1) },
+			props: { section, post },
+		})),
+	);
+}
+
+const { section, post } = Astro.props;
+---
+
+<PostLayout post={post}>
+	<SeriesPosts series={section} current={post} baseUrl={section.url} />
+	<AdjacentPosts section={section} current={post} />
+</PostLayout>

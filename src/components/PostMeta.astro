@@ -1,0 +1,19 @@
+---
+import { formatDate, type Post, tagUrl } from '../blog';
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const { date, updated, tags } = post.data;
+---
+
+<p>
+	<small>
+		{post.sections.map(({ name, url }) => <><a href={url}>{name}</a>{' / '}</>)}
+		<time datetime={formatDate(date)}>{formatDate(date)}</time>
+		{updated && <>{' '}(수정 <time datetime={formatDate(updated)}>{formatDate(updated)}</time>)</>}
+		{tags.map((tag) => <>{' '}<a href={tagUrl(tag)}>#{tag}</a></>)}
+	</small>
+</p>

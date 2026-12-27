@@ -1,0 +1,23 @@
+---
+import type { Post } from '../blog';
+import PostMeta from './PostMeta.astro';
+
+interface Props {
+	posts: Post[];
+	baseUrl?: string;
+}
+
+const { posts, baseUrl = '' } = Astro.props;
+---
+
+{
+	posts.map((post) => (
+		<section>
+			<h2>
+				<a href={`${baseUrl}${post.url}`}>{post.data.title}</a>
+			</h2>
+			<p>{post.data.description}</p>
+			<PostMeta post={post} />
+		</section>
+	))
+}

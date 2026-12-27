@@ -1,0 +1,45 @@
+---
+import 'satteri-callouts/theme/obsidian';
+import { formatDate, type Post, renderEntry } from '../blog';
+import PostMeta from '../components/PostMeta.astro';
+import Layout from './Layout.astro';
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const { title, description, tags } = post.data;
+const url = new URL(`${post.url}/`, Astro.site);
+const published = formatDate(post.data.date);
+const modified = post.data.updated ? formatDate(post.data.updated) : undefined;
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	mainEntityOfPage: url,
+	headline: title,
+	description,
+	datePublished: published,
+	dateModified: modified,
+	author: { '@type': 'Person', name: 'LibStake' },
+	keywords: tags,
+	inLanguage: 'ko',
+};
+const Content = await renderEntry(post);
+---
+
+<Layout title={`${title} | LibStake`} description={description} canonicalUrl={url} type="article">
+	<Fragment slot="head">
+		<meta property="article:published_time" content={published} />
+		{modified && <meta property="article:modified_time" content={modified} />}
+		{tags.map((tag) => <meta property="article:tag" content={tag} />)}
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
+	</Fragment>
+	<article>
+		<h1>{title}</h1>
+		<p>{description}</p>
+		<PostMeta post={post} />
+		<Content />
+	</article>
+	<slot />
+</Layout>

@@ -1,0 +1,18 @@
+---
+import { getPublishedPosts, getSections } from '../../blog';
+import SeriesPosts from '../../components/SeriesPosts.astro';
+import PostLayout from '../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+	const posts = await getPublishedPosts();
+	return posts.map((post) => ({ params: { name: post.url.split('/').at(-1) }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const allSeries = await getSections('series');
+const series = allSeries.find(({ posts }) => posts.some(({ id }) => id === post.id));
+---
+
+<PostLayout post={post}>
+	{series && <SeriesPosts series={series} current={post} />}
+</PostLayout>

@@ -1,0 +1,21 @@
+---
+import { getSections } from '../../../../blog';
+import AdjacentPosts from '../../../../components/AdjacentPosts.astro';
+import PostLayout from '../../../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+	const sections = await getSections('category');
+	return sections.flatMap((section) =>
+		section.posts.map((post) => ({
+			params: { name: section.url.split('/').at(-1), post: post.url.split('/').at(-1) },
+			props: { section, post },
+		})),
+	);
+}
+
+const { section, post } = Astro.props;
+---
+
+<PostLayout post={post}>
+	<AdjacentPosts section={section} current={post} />
+</PostLayout>

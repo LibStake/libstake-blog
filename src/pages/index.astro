@@ -1,0 +1,21 @@
+---
+import { getBlogDescription, getPublishedPages, getPublishedPosts } from '../blog';
+import PostList from '../components/PostList.astro';
+import Layout from '../layouts/Layout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+
+const pages = await getPublishedPages();
+const index = pages.find(({ id }) => id === 'index');
+const posts = await getPublishedPosts();
+---
+
+{
+	index ? (
+		<PageLayout page={index} />
+	) : (
+		<Layout title="LibStake" description={await getBlogDescription()}>
+			<h1>LibStake</h1>
+			<PostList posts={posts} />
+		</Layout>
+	)
+}
