@@ -29,7 +29,7 @@ const {
 } = Astro.props;
 const { index } = await getBlogIndex();
 const favicon =
-	index?.data.favicon && (await getImage({ src: index.data.favicon, width: 192, height: 192, fit: 'cover', format: 'png' }));
+	index?.data.favicon && (await getImage({ src: index.data.favicon, width: 96, height: 96, fit: 'cover', format: 'png' }));
 const shareImage = cover && (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }));
 const isHome = Astro.url.pathname === '/';
 const documentTitle = isHome ? title : `${title} | ${blogName}`;
