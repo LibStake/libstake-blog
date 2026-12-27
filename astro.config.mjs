@@ -6,7 +6,6 @@ import { defineConfig } from 'astro/config';
 import satteriCallouts from 'satteri-callouts';
 import { blogLinks } from './src/blog-links.ts';
 
-// https://astro.build/config
 export default defineConfig({
 	site: 'https://blog.libstake.com',
 	integrations: [
