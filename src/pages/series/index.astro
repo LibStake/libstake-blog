@@ -1,12 +1,11 @@
 ---
 import { getSections } from '../../blog';
-import GroupList from '../../components/GroupList.astro';
+import SectionCards from '../../components/SectionCards.astro';
 import Layout from '../../layouts/Layout.astro';
 
 const sections = await getSections('series');
 ---
 
-<Layout title="시리즈 | LibStake" description="LibStake 블로그의 시리즈 목록">
-	<h1>시리즈</h1>
-	<GroupList groups={sections} />
+<Layout title="Series" description="LibStake 블로그의 시리즈 목록">
+	<SectionCards sections={sections} />
 </Layout>

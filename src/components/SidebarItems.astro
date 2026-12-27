@@ -1,0 +1,47 @@
+---
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import type { SidebarItem } from '../sidebar';
+
+interface Props {
+	items: SidebarItem[];
+	links: Map<string, { name: string; url: string; count?: number }>;
+	currentUrl?: string;
+}
+
+const { items, links, currentUrl } = Astro.props;
+
+function linkOf(path: string) {
+	const link = links.get(path);
+	if (!link) throw new Error(`src/sidebar.ts: 공개된 폴더나 문서가 아닙니다: ${path}`);
+	return link;
+}
+---
+
+<ul>
+	{
+		items.map((item) => {
+			const { name, url, count } = linkOf(typeof item === 'string' ? item : item.path);
+			const link = (
+				<a href={url} title={name} aria-current={url === currentUrl ? 'true' : undefined}>
+					<span>{name}</span>
+					{count !== undefined && <small>{count}</small>}
+				</a>
+			);
+			return (
+				<li>
+					{typeof item === 'string' ? (
+						link
+					) : (
+						<details open>
+							<summary>
+								<ChevronRight size="1em" />
+								{link}
+							</summary>
+							<Astro.self items={item.items} links={links} currentUrl={currentUrl} />
+						</details>
+					)}
+				</li>
+			);
+		})
+	}
+</ul>

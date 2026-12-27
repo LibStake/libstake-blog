@@ -1,5 +1,6 @@
 ---
 import { getSections } from '../../blog';
+import Block from '../../components/Block.astro';
 import PostList from '../../components/PostList.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 
@@ -15,5 +16,7 @@ const { title, description, url, index, posts } = Astro.props.section;
 ---
 
 <PageLayout title={title} description={description} entry={index}>
-	<PostList posts={posts.toReversed()} baseUrl={url} />
+	<Block title="글" count={posts.length}>
+		<PostList posts={posts.toReversed()} baseUrl={url} ordered />
+	</Block>
 </PageLayout>

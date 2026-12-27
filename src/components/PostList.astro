@@ -1,23 +1,113 @@
 ---
-import type { Post } from '../blog';
+import { Image } from 'astro:assets';
+import { coverTransition, type Post } from '../blog';
 import PostMeta from './PostMeta.astro';
 
 interface Props {
 	posts: Post[];
 	baseUrl?: string;
+	ordered?: boolean;
 }
 
-const { posts, baseUrl = '' } = Astro.props;
+const { posts, baseUrl = '', ordered = false } = Astro.props;
+const List = ordered ? 'ol' : 'ul';
 ---
 
-{
-	posts.map((post) => (
-		<section>
-			<h2>
-				<a href={`${baseUrl}${post.url}`}>{post.data.title}</a>
-			</h2>
-			<p>{post.data.description}</p>
-			<PostMeta post={post} />
-		</section>
-	))
-}
+<List class:list={['posts', { ordered }]}>
+	{
+		posts.map((post) => (
+			<li>
+				<article>
+					<div>
+						<h3>
+							<a class="two-lines" href={`${baseUrl}${post.url}`}>{post.data.title}</a>
+						</h3>
+						<p class="two-lines">{post.data.description}</p>
+						<PostMeta post={post} />
+					</div>
+					{post.data.cover && (
+						<Image
+							class="cover"
+							style={coverTransition(post.url)}
+							src={post.data.cover}
+							alt=""
+							width={320}
+							height={180}
+							fit="cover"
+						/>
+					)}
+				</article>
+			</li>
+		))
+	}
+</List>
+
+<style>
+	.posts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ordered {
+		padding-left: var(--space-8);
+		list-style: decimal;
+	}
+
+	li::marker {
+		color: var(--text-muted);
+	}
+
+	li + li {
+		margin-top: var(--space-2);
+	}
+
+	article {
+		display: flex;
+		position: relative;
+		gap: var(--space-4);
+		align-items: start;
+		justify-content: space-between;
+		margin: 0 calc(-1 * var(--space-4));
+		padding: var(--space-4);
+		border-radius: var(--round-l);
+		transition: background-color var(--duration);
+
+		&:hover {
+			background: var(--container);
+
+			h3 {
+				color: var(--accent);
+			}
+		}
+	}
+
+	.ordered article {
+		margin-left: 0;
+		padding-left: var(--space-3);
+	}
+
+	img {
+		flex: none;
+		width: min(10rem, 30%);
+		border-radius: var(--round-m);
+	}
+
+	h3,
+	p {
+		margin: 0;
+	}
+
+	h3 a::after {
+		position: absolute;
+		inset: 0;
+		border-radius: var(--round-l);
+		content: '';
+	}
+
+	p {
+		margin-top: var(--space-1);
+		color: var(--text-muted);
+		line-height: 1.6;
+	}
+</style>

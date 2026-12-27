@@ -1,0 +1,92 @@
+---
+import TableOfContentsIcon from '@lucide/astro/icons/table-of-contents';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+const headings = Astro.props.headings.filter(({ slug }) => slug !== 'footnote-label');
+const topDepth = Math.min(...headings.map(({ depth }) => depth));
+---
+
+{
+	headings.length > 0 && (
+		<>
+			<button type="button" popovertarget="toc">
+				<TableOfContentsIcon size="1em" /> Contents
+			</button>
+			<nav id="toc" popover aria-label="목차">
+				<ul>
+					{headings.map(({ depth, slug, text }) => (
+						<li style={`padding-left: ${depth - topDepth}rem`}>
+							<a href={`#${slug}`}>{text}</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		</>
+	)
+}
+
+<style>
+	#toc {
+		inset: var(--bar-height) var(--space-3) auto auto;
+		width: min(20rem, 85vw);
+		max-height: 70dvh;
+		margin: 0;
+		padding: var(--space-3);
+		border: 0;
+		border-radius: var(--round-l);
+		background: var(--container);
+		color: inherit;
+		font-size: var(--text-s);
+		box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 45%);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		white-space: normal;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: block;
+		padding: var(--space-1) var(--space-3);
+		border-radius: var(--round-m);
+
+		&:hover {
+			background: var(--hover);
+		}
+
+		&[aria-current] {
+			background: var(--selected);
+			color: var(--on-selected);
+			font-weight: 600;
+		}
+	}
+</style>
+
+<script>
+	const toc = document.getElementById('toc');
+	const links = [...(toc?.querySelectorAll('a') ?? [])];
+
+	toc?.addEventListener('click', ({ target }) => {
+		if (target instanceof HTMLAnchorElement) toc.hidePopover();
+	});
+
+	toc?.addEventListener('toggle', (event) => {
+		if ((event as ToggleEvent).newState !== 'open') return;
+
+		const readingLine = toc.getBoundingClientRect().top + 32;
+		const current = links.findLast(({ hash }) => {
+			const heading = document.getElementById(decodeURIComponent(hash.slice(1)));
+			return heading && heading.getBoundingClientRect().top < readingLine;
+		});
+		for (const link of links) link.ariaCurrent = link === current ? 'true' : null;
+		current?.scrollIntoView({ block: 'nearest' });
+	});
+</script>

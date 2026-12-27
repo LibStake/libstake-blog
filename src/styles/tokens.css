@@ -1,0 +1,53 @@
+:root {
+	/* Palette: night sky and street lamp */
+	--night-950: #131720;
+	--night-900: #1b202b;
+	--night-800: #262c3a;
+	--night-700: #3a4151;
+	--night-400: #a2a9b9;
+	--night-100: #d5d9e1;
+
+	--lamp-800: #3a3224;
+	--lamp-300: #e6c389;
+	--lamp-100: #f8e5c7;
+
+	/* Roles */
+	--frame: var(--night-950);
+	--surface: var(--night-900);
+	--container: var(--night-800);
+	--outline: var(--night-700);
+	--text: var(--night-100);
+	--text-muted: var(--night-400);
+	--accent: var(--lamp-300);
+	--selected: var(--lamp-800);
+	--on-selected: var(--lamp-300);
+	--hover: rgb(255 255 255 / 7%);
+
+	/* Spacing */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+	--space-24: 6rem;
+
+	/* Corners */
+	--round-s: 0.5rem;
+	--round-m: 1rem;
+	--round-l: 1.75rem;
+	--round-full: 100vmax;
+
+	/* Text sizes */
+	--text-s: 0.875rem;
+	--text-m: 1.0625rem;
+	--text-l: 1.25rem;
+	--text-xl: 1.5rem;
+	--text-display: clamp(1.625rem, 4.5vw, 2.5rem);
+
+	/* Motion */
+	--ease: cubic-bezier(0.2, 0, 0, 1);
+	--duration: 250ms;
+}

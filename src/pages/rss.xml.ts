@@ -1,12 +1,12 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getBlogIndex, getPublishedPosts } from '../blog';
+import { blogName, getBlogIndex, getPublishedPosts } from '../blog';
 
 export async function GET({ site }: APIContext) {
 	const { description } = await getBlogIndex();
 	const posts = await getPublishedPosts();
 	return rss({
-		title: 'LibStake',
+		title: blogName,
 		description,
 		site: site!,
 		customData: '<language>ko</language>',

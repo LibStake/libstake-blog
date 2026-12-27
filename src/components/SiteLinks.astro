@@ -1,0 +1,27 @@
+---
+import Folder from '@lucide/astro/icons/folder';
+import Library from '@lucide/astro/icons/library';
+import Tag from '@lucide/astro/icons/tag';
+import User from '@lucide/astro/icons/user';
+---
+
+<ul class="site-links">
+	<li><a href="/category"><Folder size="1em" /> <span>Categories</span></a></li>
+	<li><a href="/series"><Library size="1em" /> <span>Series</span></a></li>
+	<li><a href="/tag"><Tag size="1em" /> <span>Tags</span></a></li>
+	<li><a href="/bio"><User size="1em" /> <span>Bio</span></a></li>
+</ul>
+
+<style>
+	a {
+		display: inline-flex;
+		gap: var(--space-2);
+		align-items: center;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--round-full);
+
+		&:hover {
+			background: var(--hover);
+		}
+	}
+</style>

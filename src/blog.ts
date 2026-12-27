@@ -22,12 +22,14 @@ export interface Section extends Link {
 	index?: Index;
 }
 
+export const blogName = 'LibStake Blog';
+
 const reservedPageUrls = ['/post', '/category', '/series', '/tag', '/404'];
 const sectionDepth = { category: 1, series: 2 };
 
 const isPublished = <E extends Entry>(entry: E): entry is Published<E> => entry.data.publish;
 
-const hasBody = (index: Index) => Boolean(index.body?.trim());
+export const hasBody = (entry: Entry) => Boolean(entry.body?.trim());
 
 const foldersOf = (id: string) => id.split('/').slice(0, -1);
 
@@ -94,9 +96,9 @@ export async function getPublishedPages(): Promise<Page[]> {
 export async function getBlogIndex() {
 	const index = (await getPublishedIndexes()).get('index');
 	return {
-		title: index?.data.title || 'LibStake',
+		title: index?.data.title || blogName,
 		description: index?.data.description || 'LibStake 블로그',
-		index: index && hasBody(index) ? index : undefined,
+		index,
 	};
 }
 
@@ -134,6 +136,9 @@ export async function getSections(kind: keyof typeof sectionDepth): Promise<Sect
 
 export const formatDate = (date: Date) => date.toISOString().slice(0, 10);
 
+/** Lets a document's cover keep its identity across pages, so the browser animates one into the other. */
+export const coverTransition = (url: string) => `view-transition-name: cover${url.replace(/\/$/, '').replaceAll('/', '-')}`;
+
 export const tagUrl = (tag: string) => `/tag/${slug(tag)}`;
 
 export async function getTags() {
@@ -162,6 +167,5 @@ export async function renderEntry(entry: Post | Page | Index) {
 		throw new Error(`${entry.id}.md: 공개되지 않은 문서로 연결된 링크: ${brokenIds.join(', ')}`);
 	}
 
-	const { Content } = await render({ ...entry, rendered: { ...entry.rendered, html } });
-	return Content;
+	return render({ ...entry, rendered: { ...entry.rendered, html } });
 }

@@ -1,0 +1,39 @@
+---
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+
+interface Props {
+	title: string;
+	count?: number;
+	url?: string;
+}
+
+const { title, count, url } = Astro.props;
+---
+
+<section>
+	<h2>{url ? <a href={url}>{title} <ChevronRight size="0.8em" /></a> : title}{count !== undefined && <small> {count}</small>}</h2>
+	<slot />
+</section>
+
+<style>
+	section {
+		margin-top: var(--space-16);
+	}
+
+	section:first-child {
+		margin-top: 0;
+	}
+
+	h2 {
+		margin: 0 0 var(--space-4);
+	}
+
+	small {
+		font-size: var(--text-m);
+		font-weight: 500;
+	}
+
+	a:hover {
+		color: var(--accent);
+	}
+</style>

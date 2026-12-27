@@ -1,5 +1,6 @@
 ---
 import { getTags } from '../../blog';
+import Block from '../../components/Block.astro';
 import PostList from '../../components/PostList.astro';
 import Layout from '../../layouts/Layout.astro';
 
@@ -11,7 +12,8 @@ export async function getStaticPaths() {
 const { name, posts } = Astro.props.tag;
 ---
 
-<Layout title={`#${name} | LibStake`} description={`#${name} 태그의 글 모음`}>
-	<h1>#{name}</h1>
-	<PostList posts={posts} />
+<Layout title={`#${name}`} description={`#${name} 태그의 글 모음`}>
+	<Block title="글" count={posts.length}>
+		<PostList posts={posts} />
+	</Block>
 </Layout>

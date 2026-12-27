@@ -1,6 +1,8 @@
 ---
 import { getSections } from '../../blog';
+import Block from '../../components/Block.astro';
 import PostList from '../../components/PostList.astro';
+import SectionCards from '../../components/SectionCards.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
 
 export async function getStaticPaths() {
@@ -11,9 +13,20 @@ export async function getStaticPaths() {
 	}));
 }
 
-const { title, description, url, index, posts } = Astro.props.section;
+const { id, title, description, url, index, posts } = Astro.props.section;
+const allSeries = await getSections('series');
+const series = allSeries.filter((candidate) => candidate.id.startsWith(id.replace(/index$/, '')));
 ---
 
 <PageLayout title={title} description={description} entry={index}>
-	<PostList posts={posts} baseUrl={url} />
+	{
+		series.length > 0 && (
+			<Block title="시리즈">
+				<SectionCards sections={series} />
+			</Block>
+		)
+	}
+	<Block title="글" count={posts.length}>
+		<PostList posts={posts} baseUrl={url} />
+	</Block>
 </PageLayout>

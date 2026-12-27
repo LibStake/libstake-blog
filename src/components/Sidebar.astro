@@ -1,0 +1,270 @@
+---
+import { Image } from 'astro:assets';
+import GitHub from '../assets/github.svg';
+import LinkedIn from '../assets/linkedin.svg';
+import { blogName, getBlogIndex, getPublishedPages, getPublishedPosts, getSections } from '../blog';
+import { sidebar } from '../sidebar';
+import SidebarItems from './SidebarItems.astro';
+import SiteLinks from './SiteLinks.astro';
+
+interface Props {
+	currentPath: string;
+}
+
+const currentPath = Astro.props.currentPath.replace(/\/$/, '');
+const { description, index } = await getBlogIndex();
+const posts = await getPublishedPosts();
+const sections = [...(await getSections('category')), ...(await getSections('series'))];
+const documents = [...posts, ...(await getPublishedPages())];
+const links = new Map<string, { name: string; url: string; count?: number }>([
+	...documents.map(({ id, url, data }) => [id, { name: data.title, url }] as const),
+	...sections.map(({ id, url, name, posts }) => [id.replace(/\/index$/, ''), { name, url, count: posts.length }] as const),
+]);
+
+const listedPaths = sidebar.flatMap(function pathsOf(item): string[] {
+	return typeof item === 'string' ? [item] : [item.path, ...item.items.flatMap(pathsOf)];
+});
+const listedUrls = listedPaths.map((path) => links.get(path)?.url);
+const parentUrls = posts.find(({ url }) => url === currentPath)?.sections.map(({ url }) => url) ?? [];
+const currentUrl = [...parentUrls, currentPath].findLast((url) => listedUrls.includes(url));
+---
+
+<nav id="sidebar" popover aria-label="주요 문서">
+	<header><a href="/">{blogName}</a></header>
+	<div class="profile">
+		<a href="/bio">
+			{index?.data.profile && <Image src={index.data.profile} alt="" width={96} height={96} fit="cover" densities={[1, 2]} />}
+			libstake
+		</a>
+		<p>{description}</p>
+		<h2>Social</h2>
+		<a href="https://github.com/LibStake" rel="me" aria-label="GitHub"><GitHub width={24} height={24} fill="currentColor" /></a>
+		<a href="https://www.linkedin.com/in/gipyo-choi-925248165/" rel="me" aria-label="LinkedIn">
+			<LinkedIn width={24} height={24} fill="currentColor" />
+		</a>
+	</div>
+	<SiteLinks />
+	<div class="items"><SidebarItems items={sidebar} links={links} currentUrl={currentUrl} /></div>
+</nav>
+
+<script is:inline>
+	{
+		const key = 'open-sidebar-groups';
+		const groups = [...document.querySelectorAll('#sidebar details')];
+		const urlOf = (group) => group.querySelector('a').pathname;
+
+		const restore = () => {
+			const saved = JSON.parse(sessionStorage.getItem(key) ?? '{}');
+			for (const group of groups) {
+				if (!group.querySelector('[aria-current]')) group.open = saved[urlOf(group)] ?? group.open;
+			}
+		};
+		const save = () => {
+			sessionStorage.setItem(key, JSON.stringify(Object.fromEntries(groups.map((group) => [urlOf(group), group.open]))));
+		};
+
+		restore();
+		save();
+		for (const group of groups) group.addEventListener('toggle', save);
+		addEventListener('pageshow', ({ persisted }) => persisted && restore());
+	}
+</script>
+
+<style is:global>
+	#sidebar {
+		inset: 0 auto 0 0;
+		width: min(20rem, 88vw);
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
+		padding: 0 var(--space-3) var(--space-8);
+		border: 0;
+		background: var(--frame);
+		color: inherit;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-color: var(--outline) transparent;
+		scrollbar-width: thin;
+
+		ul {
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		> header {
+			display: flex;
+			align-items: center;
+			height: var(--bar-height);
+			padding: 0 var(--space-3);
+			font-size: var(--text-l);
+			font-weight: 700;
+		}
+
+		> ul {
+			margin-bottom: var(--space-6);
+
+			a {
+				display: flex;
+			}
+		}
+
+		.profile {
+			margin: var(--space-4) 0 var(--space-8);
+			text-align: center;
+
+			img {
+				display: block;
+				margin: 0 auto var(--space-3);
+				border-radius: 50%;
+			}
+
+			a[href='/bio'] {
+				font-weight: 600;
+
+				&:hover {
+					color: var(--accent);
+				}
+			}
+
+			p {
+				margin: 0 0 var(--space-4);
+				color: var(--text-muted);
+				font-size: var(--text-s);
+			}
+
+			h2 {
+				margin: 0;
+				color: var(--text-muted);
+				font-size: var(--text-s);
+				font-weight: 500;
+			}
+
+			a[rel='me'] {
+				display: inline-block;
+				padding: var(--space-2);
+				border-radius: var(--round-full);
+				line-height: 0;
+
+				&:hover {
+					background: var(--hover);
+				}
+			}
+		}
+
+		.items {
+			font-size: var(--text-s);
+
+			a {
+				display: flex;
+				flex: 1;
+				gap: var(--space-2);
+				align-items: center;
+				min-width: 0;
+				padding: var(--space-1) var(--space-3);
+				border-radius: var(--round-full);
+
+				&:hover {
+					background: var(--hover);
+				}
+
+				span {
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+				}
+			}
+
+			li > a {
+				margin-left: var(--space-6);
+			}
+
+			li + li {
+				margin-top: var(--space-1);
+			}
+
+			details ul {
+				margin-top: var(--space-1);
+				padding-left: var(--space-4);
+			}
+
+			[aria-current] {
+				background: var(--selected);
+				color: var(--on-selected);
+				font-weight: 600;
+
+				small {
+					color: inherit;
+				}
+			}
+		}
+
+		summary {
+			display: flex;
+			align-items: center;
+			cursor: pointer;
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			svg {
+				box-sizing: content-box;
+				padding: calc((var(--space-6) - 1em) / 2);
+				border-radius: var(--round-full);
+
+				&:hover {
+					background: var(--hover);
+				}
+			}
+		}
+
+		[open] > summary svg {
+			rotate: 90deg;
+		}
+	}
+
+	#sidebar::backdrop {
+		background: rgb(0 0 0 / 60%);
+	}
+
+	@media (width >= 48rem) {
+		#sidebar > .site-links {
+			display: none;
+		}
+	}
+
+	@media (width < 80rem) and (prefers-reduced-motion: no-preference) {
+		#sidebar {
+			translate: -100% 0;
+			transition:
+				translate var(--duration) var(--ease),
+				overlay var(--duration) allow-discrete,
+				display var(--duration) allow-discrete;
+
+			&:popover-open {
+				translate: 0 0;
+
+				@starting-style {
+					translate: -100% 0;
+				}
+			}
+		}
+	}
+
+	@media (width < 80rem) {
+		#sidebar {
+			border-radius: 0 var(--round-l) var(--round-l) 0;
+		}
+	}
+
+	@media (width >= 80rem) {
+		#sidebar {
+			display: block;
+			position: sticky;
+			top: 0;
+			width: auto;
+			view-transition-name: sidebar;
+		}
+	}
+</style>

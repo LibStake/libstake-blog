@@ -1,5 +1,8 @@
 ---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
 import type { Post, Section } from '../blog';
+import Block from './Block.astro';
 
 interface Props {
 	section: Section;
@@ -14,14 +17,76 @@ const older = section.posts[position + 1];
 
 {
 	(older || newer) && (
-		<aside>
-			<h2>
-				<a href={section.url}>{section.name}</a>에서 이어 읽기
-			</h2>
-			<ul>
-				{older && <li>이전 글: <a href={`${section.url}${older.url}`}>{older.data.title}</a></li>}
-				{newer && <li>다음 글: <a href={`${section.url}${newer.url}`}>{newer.data.title}</a></li>}
-			</ul>
-		</aside>
+		<Block title={`${section.name}에서 이어 읽기`} url={section.url}>
+			<div class="adjacent">
+				{older && (
+					<a class="older" href={`${section.url}${older.url}`}>
+						<small><ArrowLeft size="1em" /> 이전 글</small>
+						<span class="two-lines">{older.data.title}</span>
+					</a>
+				)}
+				{newer && (
+					<a class="newer" href={`${section.url}${newer.url}`}>
+						<small>다음 글 <ArrowRight size="1em" /></small>
+						<span class="two-lines">{newer.data.title}</span>
+					</a>
+				)}
+			</div>
+		</Block>
 	)
 }
+
+<style>
+	.adjacent {
+		display: grid;
+		gap: var(--space-1);
+	}
+
+	a {
+		padding: var(--space-4) var(--space-6);
+		border-radius: var(--round-s);
+		background: var(--container);
+
+		&:first-child {
+			border-top-left-radius: var(--round-l);
+			border-top-right-radius: var(--round-l);
+		}
+
+		&:last-child {
+			border-bottom-right-radius: var(--round-l);
+			border-bottom-left-radius: var(--round-l);
+		}
+
+		&:hover {
+			background: var(--selected);
+			color: var(--on-selected);
+		}
+	}
+
+	small {
+		display: block;
+	}
+
+	@media (width >= 40rem) {
+		.adjacent {
+			grid-auto-columns: 1fr;
+			grid-auto-flow: column;
+		}
+
+		.newer {
+			text-align: right;
+		}
+
+		a:first-child {
+			border-radius: var(--round-l) var(--round-s) var(--round-s) var(--round-l);
+		}
+
+		a:last-child {
+			border-radius: var(--round-s) var(--round-l) var(--round-l) var(--round-s);
+		}
+
+		a:only-child {
+			border-radius: var(--round-l);
+		}
+	}
+</style>

@@ -1,9 +1,22 @@
 ---
+import 'wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/article.css';
+import Menu from '@lucide/astro/icons/menu';
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { blogName, coverTransition, getBlogIndex } from '../blog';
+import Sidebar from '../components/Sidebar.astro';
+import SiteLinks from '../components/SiteLinks.astro';
+
 interface Props {
 	title: string;
 	description?: string;
 	canonicalUrl?: URL;
 	type?: 'website' | 'article';
+	cover?: ImageMetadata | null;
+	sidebar?: boolean;
 }
 
 const {
@@ -11,87 +24,226 @@ const {
 	description,
 	canonicalUrl = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site),
 	type = 'website',
+	cover,
+	sidebar = true,
 } = Astro.props;
+const { index } = await getBlogIndex();
+const favicon =
+	index?.data.favicon && (await getImage({ src: index.data.favicon, width: 192, height: 192, fit: 'cover', format: 'png' }));
+const shareImage = cover && (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }));
+const isHome = Astro.url.pathname === '/';
+const documentTitle = isHome ? title : `${title} | ${blogName}`;
 ---
 
-<html lang="ko">
+<html lang="ko" class="dark">
 	<head>
 		<meta charset="utf-8" />
+		{favicon && <link rel="icon" type="image/png" href={favicon.src} />}
 		<link rel="sitemap" href="/sitemap-index.xml" />
-		<link rel="alternate" type="application/rss+xml" title="LibStake" href="/rss.xml" />
+		<link rel="alternate" type="application/rss+xml" title={blogName} href="/rss.xml" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
+		<title>{documentTitle}</title>
 		{description && <meta name="description" content={description} />}
 		<link rel="canonical" href={canonicalUrl} />
-		<meta property="og:site_name" content="LibStake" />
+		<meta property="og:site_name" content={blogName} />
 		<meta property="og:type" content={type} />
-		<meta property="og:title" content={title} />
+		<meta property="og:title" content={documentTitle} />
 		{description && <meta property="og:description" content={description} />}
 		<meta property="og:url" content={canonicalUrl} />
+		{
+			shareImage && (
+				<>
+					<meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
+					<meta property="og:image:width" content="1200" />
+					<meta property="og:image:height" content="630" />
+					<meta name="twitter:card" content="summary_large_image" />
+				</>
+			)
+		}
 		<slot name="head" />
 	</head>
-	<body>
-		<nav>
-			<a href="/">LibStake</a>
-			<a href="/category">카테고리</a>
-			<a href="/series">시리즈</a>
-			<a href="/tag">태그</a>
-			<a href="/bio">소개</a>
-		</nav>
-		<slot />
+	<body class:list={{ 'with-sidebar': sidebar }}>
+		{sidebar && <Sidebar currentPath={decodeURI(canonicalUrl.pathname)} />}
+		<div>
+			<div class="bar">
+				<div>
+					{
+						sidebar && (
+							<button type="button" class="sidebar-button" popovertarget="sidebar" aria-label="메뉴">
+								<Menu />
+							</button>
+						)
+					}
+					<nav aria-label="블로그"><SiteLinks /></nav>
+				</div>
+				<a href="/">{blogName}</a>
+				<div><slot name="toc" /></div>
+			</div>
+			<main>
+				<header class:list={{ 'with-cover': cover, 'home-title': isHome && !cover }}>
+					{cover && (
+						<Image
+							class="cover"
+							style={coverTransition(canonicalUrl.pathname)}
+							src={cover}
+							alt=""
+							widths={[800, 1600]}
+							sizes="100vw"
+							loading="eager"
+						/>
+					)}
+					<div>
+						<h1>{title}</h1>
+						{description && <p>{description}</p>}
+						<slot name="meta" />
+					</div>
+				</header>
+				<div class="body">
+					<slot />
+				</div>
+			</main>
+		</div>
 	</body>
 </html>
 
 <style is:global>
-	*,
-	::before,
-	::after {
-		box-sizing: border-box;
+	:root {
+		--bar-height: 4rem;
+		--content-width: 44rem;
+		scroll-padding-top: calc(var(--bar-height) + var(--space-4));
 	}
 
-	body {
-		max-width: 46rem;
+	.bar {
+		display: grid;
+		position: sticky;
+		z-index: 1;
+		top: 0;
+		grid-template-columns: 1fr auto 1fr;
+		gap: var(--space-2);
+		align-items: center;
+		height: var(--bar-height);
+		padding: 0 var(--space-3);
+		background: var(--frame);
+		white-space: nowrap;
+		view-transition-name: bar;
+
+		> a {
+			font-weight: 700;
+		}
+
+		> :last-child {
+			grid-column: -2;
+			justify-self: end;
+		}
+
+		/* Rounded inner corners that stay in place while the content scrolls under them. */
+		&::before,
+		&::after {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			width: var(--round-l);
+			height: var(--round-l);
+			background: radial-gradient(circle at 100% 100%, transparent var(--round-l), var(--frame) calc(var(--round-l) + 0.5px));
+			content: '';
+			pointer-events: none;
+		}
+
+		&::after {
+			right: 0;
+			left: auto;
+			scale: -1 1;
+		}
+
+		.site-links {
+			display: flex;
+			margin: 0;
+			padding: 0;
+			font-size: var(--text-s);
+			list-style: none;
+		}
+	}
+
+	main {
+		min-height: calc(100dvh - var(--bar-height));
+		background: var(--surface);
+
+		> header {
+			padding: var(--space-16) var(--space-4) var(--space-6);
+
+			> div {
+				position: relative;
+				max-width: var(--content-width);
+				margin: 0 auto;
+
+				> p {
+					margin: var(--space-3) 0 var(--space-4);
+					color: var(--text-muted);
+				}
+			}
+		}
+
+		> .with-cover {
+			padding-top: 0;
+
+			> img {
+				display: block;
+				width: calc(100% + 2 * var(--space-4));
+				max-width: none;
+				height: clamp(14rem, 27vw, 21rem);
+				margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-16));
+				filter: brightness(0.65);
+				mask-image: linear-gradient(black 40%, transparent);
+			}
+		}
+	}
+
+	.body {
+		max-width: calc(var(--content-width) + 2 * var(--space-4));
 		margin: 0 auto;
-		padding: 1.5rem 1rem 4rem;
-		font-family: system-ui, sans-serif;
-		line-height: 1.7;
+		padding: var(--space-6) var(--space-4) var(--space-24);
 	}
 
-	nav {
-		display: flex;
-		gap: 1rem;
-		padding-bottom: 1rem;
-		border-bottom: 1px solid #ddd;
+	@media (width < 48rem) {
+		.with-sidebar .bar .site-links {
+			display: none;
+		}
+
+		/* Icons only; the names stay available to screen readers. */
+		.bar .site-links span {
+			position: absolute;
+			width: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
 	}
 
-	img {
-		max-width: 100%;
-		height: auto;
-	}
+	@media (width >= 80rem) {
+		.with-sidebar {
+			display: grid;
+			grid-template-columns: 18rem minmax(0, 1fr);
+			align-items: start;
 
-	table {
-		border-collapse: collapse;
-	}
+			.sidebar-button,
+			.bar > a,
+			.bar::after {
+				display: none;
+			}
 
-	th,
-	td {
-		padding: 0.4rem 0.8rem;
-		border: 1px solid #ddd;
-	}
+			/* The sidebar already shows the blog name and introduction. */
+			.home-title {
+				height: var(--space-6);
+				padding: 0;
 
-	blockquote {
-		margin: 1rem 0;
-		padding-left: 1rem;
-		border-left: 3px solid #ddd;
-	}
-
-	.astro-code {
-		padding: 1rem;
-		border-radius: 0.4rem;
-	}
-
-	.task-list-item {
-		list-style: none;
+				> div {
+					position: absolute;
+					width: 1px;
+					height: 1px;
+					overflow: hidden;
+					clip-path: inset(50%);
+				}
+			}
+		}
 	}
 </style>

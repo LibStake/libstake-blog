@@ -18,6 +18,6 @@ const { section, post } = Astro.props;
 ---
 
 <PostLayout post={post}>
-	<SeriesPosts series={section} current={post} baseUrl={section.url} />
 	<AdjacentPosts section={section} current={post} />
+	<SeriesPosts series={section} current={post} baseUrl={section.url} />
 </PostLayout>

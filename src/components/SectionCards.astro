@@ -1,0 +1,145 @@
+---
+import Folder from '@lucide/astro/icons/folder';
+import Library from '@lucide/astro/icons/library';
+import { Image } from 'astro:assets';
+import { coverTransition, type Section } from '../blog';
+
+interface Props {
+	sections: Section[];
+	singleRow?: boolean;
+}
+
+const { sections, singleRow = false } = Astro.props;
+---
+
+<ul class:list={{ 'single-row': singleRow }}>
+	{
+		sections.map(({ name, url, description, posts, index }) => (
+			<li>
+				{index?.data.cover ? (
+					<Image
+						class="cover tile"
+						style={coverTransition(url)}
+						src={index.data.cover}
+						alt=""
+						width={640}
+						height={360}
+						fit="cover"
+					/>
+				) : (
+					<div class="tile no-cover">{url.startsWith('/series/') ? <Library size={32} /> : <Folder size={32} />}</div>
+				)}
+				<div>
+					<a class="two-lines" href={url}>{name}</a>
+					<p class="two-lines">{description}</p>
+					<small>글 {posts.length}개</small>
+				</div>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+		gap: var(--space-8) var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.single-row {
+		grid-template-columns: none;
+		grid-auto-columns: min(17rem, 75%);
+		grid-auto-flow: column;
+		padding-right: var(--space-12);
+		padding-bottom: var(--space-4);
+		overflow-x: auto;
+		mask-image: linear-gradient(to left, transparent, black var(--space-12));
+		scroll-snap-type: x proximity;
+		scrollbar-color: var(--outline) transparent;
+		scrollbar-width: thin;
+	}
+
+	/* Previous and next buttons beside the heading, in browsers that can generate them. */
+	.single-row {
+		anchor-name: --row;
+
+		&::scroll-button(*) {
+			position: absolute;
+			position-anchor: --row;
+			right: anchor(right);
+			bottom: calc(anchor(top) + var(--space-3));
+			width: 2.5rem;
+			height: 2.5rem;
+			border: 0;
+			border-radius: var(--round-full);
+			background: var(--container);
+			color: var(--text);
+			font: inherit;
+			cursor: pointer;
+		}
+
+		&::scroll-button(left) {
+			right: calc(anchor(right) + 2.5rem + var(--space-1));
+			content: '←' / '이전 시리즈';
+		}
+
+		&::scroll-button(right) {
+			content: '→' / '다음 시리즈';
+		}
+
+		&::scroll-button(*):hover {
+			background: var(--outline);
+		}
+
+		&::scroll-button(*):disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+	}
+
+	li {
+		position: relative;
+		scroll-snap-align: start;
+	}
+
+	.tile {
+		display: block;
+		width: 100%;
+		margin-bottom: var(--space-3);
+		border-radius: var(--round-l);
+		aspect-ratio: 16 / 9;
+	}
+
+	.no-cover {
+		display: grid;
+		place-items: center;
+		background: var(--container);
+		color: var(--text-muted);
+	}
+
+	a {
+		font-weight: 600;
+		line-height: 1.5;
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			border-radius: var(--round-l);
+			content: '';
+		}
+	}
+
+	li:hover a {
+		color: var(--accent);
+	}
+
+	p {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: var(--text-s);
+		line-height: 1.6;
+	}
+</style>

@@ -1,15 +1,36 @@
 ---
 import 'satteri-callouts/theme/obsidian';
-import { getBlogIndex, getPublishedPosts, renderEntry } from '../blog';
+import { getBlogIndex, getPublishedPosts, getSections, hasBody, renderEntry } from '../blog';
+import Block from '../components/Block.astro';
 import PostList from '../components/PostList.astro';
+import SectionCards from '../components/SectionCards.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 import Layout from '../layouts/Layout.astro';
 
 const { title, description, index } = await getBlogIndex();
-const Content = index && (await renderEntry(index));
+const rendered = index && hasBody(index) ? await renderEntry(index) : undefined;
 const posts = await getPublishedPosts();
+const series = await getSections('series');
 ---
 
-<Layout title={title} description={description}>
-	<h1>{title}</h1>
-	{Content ? <Content /> : <PostList posts={posts} />}
+<Layout title={title} description={description} cover={index?.data.cover} sidebar={index?.data.sidebar}>
+	{rendered && <TableOfContents slot="toc" headings={index?.data.toc ? rendered.headings : []} />}
+	{
+		rendered ? (
+			<article>
+				<rendered.Content />
+			</article>
+		) : (
+			<>
+				{series.length > 0 && (
+					<Block title="시리즈" url="/series">
+						<SectionCards sections={series} singleRow />
+					</Block>
+				)}
+				<Block title="글" count={posts.length}>
+					<PostList posts={posts} />
+				</Block>
+			</>
+		)
+	}
 </Layout>

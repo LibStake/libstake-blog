@@ -1,6 +1,7 @@
 ---
 import 'satteri-callouts/theme/obsidian';
-import { type Index, type Page, renderEntry } from '../blog';
+import { hasBody, type Index, type Page, renderEntry } from '../blog';
+import TableOfContents from '../components/TableOfContents.astro';
 import Layout from './Layout.astro';
 
 interface Props {
@@ -10,13 +11,11 @@ interface Props {
 }
 
 const { title, description, entry } = Astro.props;
-const Content = entry && (await renderEntry(entry));
+const rendered = entry && hasBody(entry) ? await renderEntry(entry) : undefined;
 ---
 
-<Layout title={`${title} | LibStake`} description={description}>
-	<article>
-		<h1>{title}</h1>
-		{Content && <Content />}
-	</article>
+<Layout title={title} description={description} cover={entry?.data.cover} sidebar={entry?.data.sidebar}>
+	{rendered && <TableOfContents slot="toc" headings={entry?.data.toc ? rendered.headings : []} />}
+	{rendered && <article><rendered.Content /></article>}
 	<slot />
 </Layout>
