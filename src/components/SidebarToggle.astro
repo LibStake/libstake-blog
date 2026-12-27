@@ -1,0 +1,35 @@
+---
+import PanelLeft from '@lucide/astro/icons/panel-left';
+---
+
+<button type="button" class="sidebar-toggle" aria-label="사이드바" aria-controls="sidebar" aria-expanded="true">
+	<PanelLeft size={20} />
+</button>
+
+<script>
+	const button = document.querySelector('.sidebar-toggle');
+	const root = document.documentElement;
+
+	const show = (open: boolean) => {
+		root.classList.toggle('sidebar-closed', !open);
+		if (button) button.ariaExpanded = String(open);
+	};
+	const restore = () => show(localStorage.getItem('sidebar') !== 'closed');
+
+	button?.addEventListener('click', () => {
+		const open = root.classList.contains('sidebar-closed');
+		show(open);
+		localStorage.setItem('sidebar', open ? 'open' : 'closed');
+	});
+
+	restore();
+	addEventListener('pageshow', ({ persisted }) => persisted && restore());
+</script>
+
+<style>
+	@media (width < 80rem) {
+		button {
+			display: none;
+		}
+	}
+</style>

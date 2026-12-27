@@ -8,6 +8,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage, Image } from 'astro:assets';
 import { blogName, coverTransition, getBlogIndex } from '../blog';
 import Sidebar from '../components/Sidebar.astro';
+import SidebarToggle from '../components/SidebarToggle.astro';
 import SiteLinks from '../components/SiteLinks.astro';
 
 interface Props {
@@ -61,6 +62,13 @@ const documentTitle = isHome ? title : `${title} | ${blogName}`;
 				</>
 			)
 		}
+		{
+			sidebar && (
+				<script is:inline>
+					if (localStorage.getItem('sidebar') === 'closed') document.documentElement.classList.add('sidebar-closed');
+				</script>
+			)
+		}
 		<slot name="head" />
 	</head>
 	<body class:list={{ 'with-sidebar': sidebar }}>
@@ -75,6 +83,7 @@ const documentTitle = isHome ? title : `${title} | ${blogName}`;
 							</button>
 						)
 					}
+					{sidebar && <SidebarToggle />}
 					<nav aria-label="블로그"><SiteLinks /></nav>
 				</div>
 				<a href="/">{blogName}</a>
@@ -111,6 +120,7 @@ const documentTitle = isHome ? title : `${title} | ${blogName}`;
 	:root {
 		--bar-height: 4rem;
 		--content-width: 44rem;
+		--sidebar-width: 18rem;
 		scroll-padding-top: calc(var(--bar-height) + var(--space-4));
 	}
 
@@ -130,6 +140,11 @@ const documentTitle = isHome ? title : `${title} | ${blogName}`;
 
 		> a {
 			font-weight: 700;
+		}
+
+		> :first-child {
+			display: flex;
+			align-items: center;
 		}
 
 		> :last-child {
@@ -222,16 +237,14 @@ const documentTitle = isHome ? title : `${title} | ${blogName}`;
 	@media (width >= 80rem) {
 		.with-sidebar {
 			display: grid;
-			grid-template-columns: 18rem minmax(0, 1fr);
+			grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 			align-items: start;
 
-			.sidebar-button,
-			.bar > a,
-			.bar::after {
+			.sidebar-button {
 				display: none;
 			}
 
-			/* The sidebar already shows the blog name and introduction. */
+			/* The blog name is always visible in the sidebar or the bar. */
 			.home-title {
 				height: var(--space-6);
 				padding: 0;
@@ -244,6 +257,23 @@ const documentTitle = isHome ? title : `${title} | ${blogName}`;
 					clip-path: inset(50%);
 				}
 			}
+		}
+
+		.sidebar-closed .with-sidebar {
+			grid-template-columns: 0 minmax(0, 1fr);
+		}
+
+		:root:not(.sidebar-closed) .with-sidebar {
+			.bar > a,
+			.bar::after {
+				visibility: hidden;
+			}
+		}
+	}
+
+	@media (width >= 80rem) and (prefers-reduced-motion: no-preference) {
+		.with-sidebar {
+			transition: grid-template-columns var(--duration) var(--ease);
 		}
 	}
 </style>

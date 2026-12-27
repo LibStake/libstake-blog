@@ -38,8 +38,8 @@ const currentUrl = [...parentUrls, currentPath].findLast((url) => listedUrls.inc
 		</a>
 		<p>{description}</p>
 		<h2>Social</h2>
-		<a href="https://github.com/LibStake" rel="me" aria-label="GitHub"><GitHub width={24} height={24} fill="currentColor" /></a>
-		<a href="https://www.linkedin.com/in/gipyo-choi-925248165/" rel="me" aria-label="LinkedIn">
+		<a href="https://github.com/LibStake" target="_blank" rel="me noopener" aria-label="GitHub"><GitHub width={24} height={24} fill="currentColor" /></a>
+		<a href="https://www.linkedin.com/in/gipyo-choi-925248165/" target="_blank" rel="me noopener" aria-label="LinkedIn">
 			<LinkedIn width={24} height={24} fill="currentColor" />
 		</a>
 	</div>
@@ -140,7 +140,7 @@ const currentUrl = [...parentUrls, currentPath].findLast((url) => listedUrls.inc
 				font-weight: 500;
 			}
 
-			a[rel='me'] {
+			a[rel~='me'] {
 				display: inline-block;
 				padding: var(--space-2);
 				border-radius: var(--round-full);
@@ -263,8 +263,21 @@ const currentUrl = [...parentUrls, currentPath].findLast((url) => listedUrls.inc
 			display: block;
 			position: sticky;
 			top: 0;
-			width: auto;
+			width: var(--sidebar-width);
 			view-transition-name: sidebar;
+		}
+
+		.sidebar-closed #sidebar {
+			visibility: hidden;
+			translate: -100% 0;
+		}
+	}
+
+	@media (width >= 80rem) and (prefers-reduced-motion: no-preference) {
+		#sidebar {
+			transition:
+				translate var(--duration) var(--ease),
+				visibility var(--duration);
 		}
 	}
 </style>
